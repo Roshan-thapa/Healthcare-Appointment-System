@@ -170,48 +170,58 @@ def book_appointment():
 def cancel_appointment(appt_id):
     db  = get_db()
     pid = session.get('profile_id')
-    row = db.execute(
-        "SELECT * FROM appointments WHERE id=? AND patient_id=?",
-        (appt_id, pid)
-    ).fetchone()
-    if not row:
-        return jsonify({'error': 'Appointment not found'}), 404
-    if row['status'] in ('Completed', 'Cancelled'):
-        return jsonify({'error': f'Cannot cancel a {row["status"]} appointment'}), 400
 
-    db.execute("UPDATE appointments SET status='Cancelled' WHERE id=?", (appt_id,))
-    db.execute("UPDATE queue_tokens SET status='Skipped' WHERE appointment_id=?", (appt_id,))
+    if not pid:
+        return jsonify({'error': 'Patient profile not found in session. Please log out and log in again.'}), 400
 
-    # Fetch doctor's user_id and patient name to send cancellation notification to doctor
-    doctor_info = db.execute(
-        "SELECT d.user_id FROM doctors d WHERE d.id=?",
-        (row['doctor_id'],)
-    ).fetchone()
-    patient_info = db.execute(
-        "SELECT u.name FROM patients p JOIN users u ON u.id=p.user_id WHERE p.id=?",
-        (pid,)
-    ).fetchone()
-    patient_name = patient_info['name'] if patient_info else 'Patient'
+    try:
+        row = db.execute(
+            "SELECT * FROM appointments WHERE id=? AND patient_id=?",
+            (appt_id, pid)
+        ).fetchone()
+        if not row:
+            return jsonify({'error': 'Appointment not found or does not belong to your account.'}), 404
+        if row['status'] in ('Completed', 'Cancelled'):
+            return jsonify({'error': f'Cannot cancel a {row["status"]} appointment'}), 400
 
-    # Notify patient
-    db.execute(
-        "INSERT INTO notifications (user_id, title, message, type) VALUES (?,?,?,?)",
-        (session['user_id'], 'Appointment Cancelled',
-         f'Your appointment on {row["appointment_date"]} at {row["time_slot"]} has been cancelled.',
-         'info')
-    )
+        db.execute("UPDATE appointments SET status='Cancelled' WHERE id=?", (appt_id,))
+        db.execute("UPDATE queue_tokens SET status='Skipped' WHERE appointment_id=?", (appt_id,))
 
-    # Notify assigned doctor
-    if doctor_info and doctor_info['user_id']:
+        # Fetch doctor's user_id and patient name to send cancellation notification to doctor
+        doctor_info = db.execute(
+            "SELECT d.user_id FROM doctors d WHERE d.id=?",
+            (row['doctor_id'],)
+        ).fetchone()
+        patient_info = db.execute(
+            "SELECT u.name FROM patients p JOIN users u ON u.id=p.user_id WHERE p.id=?",
+            (pid,)
+        ).fetchone()
+        patient_name = patient_info['name'] if patient_info else 'Patient'
+
+        # Notify patient
         db.execute(
             "INSERT INTO notifications (user_id, title, message, type) VALUES (?,?,?,?)",
-            (doctor_info['user_id'], 'Appointment Cancelled by Patient',
-             f'{patient_name} has cancelled their appointment scheduled for {row["appointment_date"]} at {row["time_slot"]}.',
-             'warning')
+            (session['user_id'], 'Appointment Cancelled',
+             f'Your appointment on {row["appointment_date"]} at {row["time_slot"]} has been cancelled.',
+             'info')
         )
 
-    db.commit()
-    return jsonify({'message': 'Appointment cancelled'})
+        # Notify assigned doctor
+        if doctor_info and doctor_info['user_id']:
+            db.execute(
+                "INSERT INTO notifications (user_id, title, message, type) VALUES (?,?,?,?)",
+                (doctor_info['user_id'], 'Appointment Cancelled by Patient',
+                 f'{patient_name} has cancelled their appointment scheduled for {row["appointment_date"]} at {row["time_slot"]}.',
+                 'alert')
+            )
+
+        db.commit()
+        return jsonify({'message': 'Appointment cancelled'})
+
+    except Exception as e:
+        db.rollback()
+        return jsonify({'error': f'Failed to cancel appointment: {str(e)}'}), 500
+
 
 
 @appointment_bp.route('/<int:appt_id>/reschedule', methods=['PUT'])

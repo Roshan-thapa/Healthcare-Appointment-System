@@ -54,7 +54,7 @@ Keep it under 80 words. Plain text only."""
 
     try:
         response = client.models.generate_content(
-            model='gemini-1.5-flash',
+            model='gemini-3.5-flash',
             contents=prompt
         )
         return response.text.strip()
@@ -93,7 +93,7 @@ Recent visits: {history}
 Write 2-3 sentences. Plain text, no markdown."""
         try:
             response = client.models.generate_content(
-                model='gemini-1.5-flash',
+                model='gemini-3.5-flash',
                 contents=prompt
             )
             return response.text.strip()

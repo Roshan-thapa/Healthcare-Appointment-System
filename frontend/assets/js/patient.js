@@ -262,7 +262,7 @@ function displaySymptomResults(data) {
 
     if (conditionEl) conditionEl.textContent = data.primary_condition || 'General Consultation Recommended';
     if (adviceEl) adviceEl.textContent = data.advice || data.recommendations || 'Consult with a specialist for formal diagnosis.';
-    if (deptEl) deptEl.textContent = data.recommended_department || 'General Physician';
+    if (deptEl) deptEl.textContent = data.department || 'General Physician';
 
     // Emergency Warning box
     if (warningBox) {
