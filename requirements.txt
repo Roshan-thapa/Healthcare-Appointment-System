@@ -1,0 +1,17 @@
+# ── Web Framework ─────────────────────────────────────────────
+flask==3.0.3
+flask-cors==4.0.1
+flask-bcrypt==1.0.1
+werkzeug==3.0.3
+
+# ── AI (works on Python 3.9–3.14) ────────────────────────────
+google-genai
+
+# ── Utilities ─────────────────────────────────────────────────
+python-dotenv==1.0.1
+requests==2.32.3
+
+# ── Testing ───────────────────────────────────────────────────
+pytest==8.2.2
+pytest-flask==1.3.0
+# Email OTP: uses Python built-in smtplib (no extra package needed)

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consultations — Smart Healthcare</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ── Consultation card grid ── */
+        .consult-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 18px;
+        }
+        .consult-card {
+            background: var(--white, #fff);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            transition: box-shadow 0.18s, border-color 0.18s;
+            cursor: pointer;
+        }
+        .consult-card:hover {
+            box-shadow: 0 6px 24px rgba(0,0,0,0.09);
+            border-color: var(--primary-300, #93c5fd);
+        }
+        .consult-card-header {
+            padding: 14px 18px 10px;
+            background: var(--slate-50);
+            border-bottom: 1px solid var(--slate-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .consult-card-body {
+            padding: 14px 18px;
+        }
+        .consult-field {
+            margin-bottom: 10px;
+        }
+        .consult-field label {
+            display: block;
+            font-size: 0.71rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--slate-400);
+            margin-bottom: 2px;
+        }
+        .consult-field p {
+            margin: 0;
+            font-size: 0.88rem;
+            color: var(--slate-700);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .consult-field p.empty {
+            color: var(--slate-300);
+            font-style: italic;
+        }
+        .filter-bar {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 18px 22px;
+            background: var(--white, #fff);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            margin-bottom: 22px;
+        }
+        .filter-bar .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 160px;
+        }
+        .filter-bar label {
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--slate-500);
+        }
+        /* Edit modal fields */
+        .edit-section-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--slate-400);
+            margin: 16px 0 6px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--slate-100);
+        }
+        .edit-section-title:first-child { margin-top: 0; }
+    </style>
+</head>
+<body id="doctor-consultations-view">
+<div class="app-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="brand-logo">
+                <div class="brand-icon"><i class="fa-solid fa-user-doctor"></i></div>
+                <span>Smart Healthcare</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Specialist Menu</div>
+            <a href="/pages/doctor/dashboard.html" class="nav-item">
+                <i class="fa-solid fa-chart-line"></i> Consultations Dashboard
+            </a>
+            <a href="/pages/doctor/consultations.html" class="nav-item active">
+                <i class="fa-solid fa-notes-medical"></i> Completed Consultations
+            </a>
+            <a href="/pages/doctor/history.html" class="nav-item">
+                <i class="fa-solid fa-clock-rotate-left"></i> Appointment History
+            </a>
+            <a href="/pages/doctor/schedule.html" class="nav-item">
+                <i class="fa-solid fa-clock"></i> Schedule & Hours
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user-profile-badge">
+                <div class="user-avatar">D</div>
+                <div class="user-info">
+                    <div class="user-name" id="sidebar-doc-name">Loading…</div>
+                    <div class="user-role">Doctor</div>
+                </div>
+                <button class="btn-logout" onclick="API.logout()" title="Logout">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main-wrapper">
+        <header class="top-header">
+            <div class="header-title">
+                <h1>Completed Consultations</h1>
+                <p>All saved consultation records. Click any card to view or edit the details.</p>
+            </div>
+        </header>
+
+        <main class="content-container">
+
+            <!-- Stats strip -->
+            <div class="stats-grid" style="margin-bottom:24px;">
+                <div class="stat-card">
+                    <div class="stat-icon success"><i class="fa-solid fa-square-check"></i></div>
+                    <div class="stat-details">
+                        <h3 id="cs-stat-total">—</h3>
+                        <p>Total Completed</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon primary"><i class="fa-solid fa-calendar-day"></i></div>
+                    <div class="stat-details">
+                        <h3 id="cs-stat-today">—</h3>
+                        <p>Completed Today</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon teal"><i class="fa-solid fa-file-prescription"></i></div>
+                    <div class="stat-details">
+                        <h3 id="cs-stat-with-rx">—</h3>
+                        <p>With Prescription</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon warning"><i class="fa-solid fa-calendar-plus"></i></div>
+                    <div class="stat-details">
+                        <h3 id="cs-stat-followup">—</h3>
+                        <p>Follow-ups Scheduled</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter bar -->
+            <div class="filter-bar">
+                <div class="filter-group">
+                    <label for="cs-date-filter"><i class="fa-solid fa-calendar"></i> Date</label>
+                    <input type="date" id="cs-date-filter" class="form-control"
+                           onchange="loadConsultations()" style="max-width:190px;">
+                </div>
+                <div class="filter-group" style="flex:1; min-width:200px;">
+                    <label for="cs-search"><i class="fa-solid fa-magnifying-glass"></i> Patient Name</label>
+                    <input type="text" id="cs-search" class="form-control"
+                           placeholder="Search patient…" oninput="debounceSearch()"
+                           style="max-width:300px;">
+                </div>
+                <div style="display:flex; gap:8px; align-items:flex-end;">
+                    <button class="btn btn-primary btn-sm" onclick="loadConsultations()">
+                        <i class="fa-solid fa-magnifying-glass"></i> Search
+                    </button>
+                    <button class="btn btn-outline btn-sm" onclick="clearFilters()">
+                        <i class="fa-solid fa-rotate-left"></i> Clear
+                    </button>
+                </div>
+            </div>
+
+            <!-- Result count -->
+            <div id="cs-summary" style="font-size:0.86rem; color:var(--slate-500); margin-bottom:16px; padding-left:2px;"></div>
+
+            <!-- Card grid -->
+            <div id="consultations-grid" class="consult-grid">
+                <div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--slate-400);">
+                    <i class="fa-solid fa-spinner fa-spin" style="font-size:22px;"></i>
+                    <div style="margin-top:10px;">Loading consultations…</div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<!-- ── Edit Consultation Modal ─────────────────────────────────────────────── -->
+<div id="edit-consult-modal" class="modal-backdrop">
+    <div class="modal-dialog" style="max-width:580px;">
+        <div class="modal-header">
+            <h3 class="modal-title">
+                <i class="fa-solid fa-file-medical" style="color:var(--primary-600);"></i>
+                Consultation Record —
+                <span id="edit-patient-name" style="color:var(--primary-600);"></span>
+            </h3>
+            <button class="modal-close" onclick="closeModal('edit-consult-modal')">&times;</button>
+        </div>
+
+        <!-- Info bar (read-only) -->
+        <div id="edit-info-bar" style="padding:12px 24px; background:var(--slate-50); border-bottom:1px solid var(--slate-200); display:flex; gap:24px; flex-wrap:wrap; font-size:0.83rem; color:var(--slate-600);"></div>
+
+        <form onsubmit="handleSaveEditedConsultation(event)">
+            <div class="modal-body" style="max-height:66vh; overflow-y:auto;">
+                <input type="hidden" id="edit-appt-id">
+
+                <div class="edit-section-title">Clinical Diagnosis / Findings</div>
+                <div class="form-group">
+                    <input type="text" id="edit-diagnosis" class="form-control"
+                           placeholder="e.g. Acute Pharyngitis" required>
+                </div>
+
+                <div class="edit-section-title">Prescription & Medications</div>
+                <div class="form-group">
+                    <textarea id="edit-prescription" class="form-control"
+                              placeholder="e.g. Amoxicillin 500mg — TDS × 5 days" rows="3"></textarea>
+                </div>
+
+                <div class="edit-section-title">Follow-up Date <span style="font-weight:400; font-size:0.78rem;">(optional)</span></div>
+                <div class="form-group">
+                    <input type="date" id="edit-follow-up" class="form-control" style="max-width:210px;">
+                </div>
+
+                <div class="edit-section-title">Doctor's Advice & Clinical Notes</div>
+                <div class="form-group">
+                    <textarea id="edit-notes" class="form-control"
+                              placeholder="e.g. Rest for 3 days, plenty of fluids." rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('edit-consult-modal')">Cancel</button>
+                <button type="submit" id="edit-save-btn" class="btn btn-primary">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/doctor.js"></script>
+<script>
+    // ── Debounce search ────────────────────────────────────────────────────────
+    let _st = null;
+    function debounceSearch() {
+        clearTimeout(_st);
+        _st = setTimeout(loadConsultations, 320);
+    }
+
+    function clearFilters() {
+        document.getElementById('cs-date-filter').value = '';
+        document.getElementById('cs-search').value      = '';
+        loadConsultations();
+    }
+
+    // ── Format helpers (defined here so they work without doctor.js context) ──
+    function fmt(dateStr) {
+        if (!dateStr) return '—';
+        const d = new Date(dateStr + (dateStr.includes('T') ? '' : 'T00:00:00'));
+        return d.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' });
+    }
+    function fmtTime(t) {
+        if (!t) return '—';
+        const [h, m] = t.split(':');
+        const hr = parseInt(h);
+        return `${hr % 12 || 12}:${m} ${hr < 12 ? 'AM' : 'PM'}`;
+    }
+
+    // ── Load all completed consultations ───────────────────────────────────────
+    async function loadConsultations() {
+        const grid   = document.getElementById('consultations-grid');
+        const summary = document.getElementById('cs-summary');
+        const date   = document.getElementById('cs-date-filter').value || '';
+        const search = document.getElementById('cs-search').value.trim() || '';
+
+        grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:40px; color:var(--slate-400);">
+            <i class="fa-solid fa-spinner fa-spin" style="font-size:22px;"></i>
+            <div style="margin-top:10px;">Loading…</div></div>`;
+
+        const params = new URLSearchParams();
+        if (date)   params.set('date', date);
+        if (search) params.set('search', search);
+
+        try {
+            const records = await API.request(`/api/doctor/appointments/history?${params}`);
+
+            const label = date ? ` on ${fmt(date)}` : '';
+            const srch  = search ? ` matching "${search}"` : '';
+            if (summary) summary.innerHTML = `
+                <i class="fa-solid fa-list-check" style="color:var(--primary-400);"></i>
+                <strong>${records.length}</strong> completed consultation${records.length !== 1 ? 's' : ''}${label}${srch}`;
+
+            if (!records.length) {
+                grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:52px 20px;">
+                    <i class="fa-solid fa-folder-open" style="font-size:36px; color:var(--slate-200);"></i>
+                    <div style="margin-top:12px; font-weight:600; color:var(--slate-500);">No completed consultations found${label}${srch}.</div>
+                    <div style="margin-top:6px; font-size:0.84rem; color:var(--slate-400);">Complete consultations from the Dashboard page.</div>
+                </div>`;
+                return;
+            }
+
+            grid.innerHTML = records.map(r => `
+                <div class="consult-card" onclick='openEditModal(${JSON.stringify(r).replace(/'/g,"&#39;")})'>
+                    <div class="consult-card-header">
+                        <div>
+                            <div style="font-weight:700; color:var(--slate-900); font-size:0.95rem;">${r.patient_name}</div>
+                            <div style="font-size:0.76rem; color:var(--slate-500); margin-top:2px;">
+                                ${fmt(r.appointment_date)} &bull; ${fmtTime(r.time_slot)}
+                                ${r.token_number ? `&bull; Token #${r.token_number}` : ''}
+                            </div>
+                        </div>
+                        <div style="display:flex; flex-direction:column; align-items:flex-end; gap:4px;">
+                            <span class="badge badge-success" style="font-size:0.7rem;">Completed</span>
+                            ${r.follow_up_date ? `<span class="badge badge-warning" style="font-size:0.7rem;"><i class="fa-solid fa-calendar-plus"></i> ${fmt(r.follow_up_date)}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="consult-card-body">
+                        <div class="consult-field">
+                            <label>Diagnosis</label>
+                            <p ${!r.diagnosis ? 'class="empty"' : ''}>${r.diagnosis || 'Not recorded'}</p>
+                        </div>
+                        <div class="consult-field">
+                            <label>Prescription</label>
+                            <p ${!r.prescription ? 'class="empty"' : ''} style="font-size:0.82rem;">${r.prescription ? r.prescription.substring(0,90) + (r.prescription.length > 90 ? '…' : '') : 'None prescribed'}</p>
+                        </div>
+                        ${r.general_notes ? `<div class="consult-field">
+                            <label>Notes</label>
+                            <p style="font-size:0.82rem;">${r.general_notes.substring(0,60)}${r.general_notes.length > 60 ? '…' : ''}</p>
+                        </div>` : ''}
+                        <div style="margin-top:12px; font-size:0.78rem; color:var(--primary-600); font-weight:600;">
+                            <i class="fa-solid fa-pen-to-square"></i> Click to view or edit
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+        } catch (err) {
+            grid.innerHTML = `<div style="grid-column:1/-1; color:var(--danger-text); padding:20px;">
+                Error loading consultations: ${err.message}</div>`;
+        }
+    }
+
+    // ── Load stats (all-time, independent of filter) ───────────────────────────
+    async function loadConsultationStats() {
+        try {
+            const all   = await API.request('/api/doctor/appointments/history');
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('cs-stat-total').textContent   = all.length;
+            document.getElementById('cs-stat-today').textContent   = all.filter(r => r.appointment_date === today).length;
+            document.getElementById('cs-stat-with-rx').textContent = all.filter(r => r.prescription).length;
+            document.getElementById('cs-stat-followup').textContent= all.filter(r => r.follow_up_date).length;
+        } catch (_) {}
+    }
+
+    // ── Open edit modal and populate fields ────────────────────────────────────
+    function openEditModal(record) {
+        document.getElementById('edit-appt-id').value            = record.id;
+        document.getElementById('edit-patient-name').textContent = record.patient_name;
+        document.getElementById('edit-diagnosis').value          = record.diagnosis    || '';
+        document.getElementById('edit-prescription').value       = record.prescription || '';
+        document.getElementById('edit-follow-up').value          = record.follow_up_date || '';
+        document.getElementById('edit-notes').value              = record.general_notes  || record.follow_up_notes || '';
+
+        // Info bar
+        document.getElementById('edit-info-bar').innerHTML = `
+            <span><i class="fa-solid fa-calendar" style="color:var(--primary-400);"></i> ${fmt(record.appointment_date)}</span>
+            <span><i class="fa-solid fa-clock" style="color:var(--primary-400);"></i> ${fmtTime(record.time_slot)}</span>
+            ${record.token_number ? `<span><i class="fa-solid fa-ticket" style="color:var(--primary-400);"></i> Token #${record.token_number}</span>` : ''}
+            ${record.age ? `<span><i class="fa-solid fa-user" style="color:var(--primary-400);"></i> Age ${record.age}</span>` : ''}
+            ${record.blood_group ? `<span><i class="fa-solid fa-droplet" style="color:var(--danger-text);"></i> ${record.blood_group}</span>` : ''}
+        `;
+
+        openModal('edit-consult-modal');
+        document.getElementById('edit-diagnosis').focus();
+    }
+
+    // ── Save edited consultation ───────────────────────────────────────────────
+    async function handleSaveEditedConsultation(e) {
+        e.preventDefault();
+        const apptId      = document.getElementById('edit-appt-id').value;
+        const diagnosis   = document.getElementById('edit-diagnosis').value.trim();
+        const prescription= document.getElementById('edit-prescription').value.trim();
+        const follow_up   = document.getElementById('edit-follow-up').value;
+        const notes       = document.getElementById('edit-notes').value.trim();
+        const btn         = document.getElementById('edit-save-btn');
+
+        if (!diagnosis) {
+            showToast('Diagnosis is required.', 'warning');
+            return;
+        }
+
+        try {
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Saving…`;
+
+            await API.request(`/api/doctor/appointments/${apptId}/review`, {
+                method: 'POST',
+                body: JSON.stringify({
+                    diagnosis,
+                    prescription,
+                    follow_up_date:  follow_up,
+                    general_notes:   notes,
+                    follow_up_notes: ''
+                })
+            });
+
+            showToast('Consultation record updated successfully!', 'success');
+            closeModal('edit-consult-modal');
+            loadConsultations();
+            loadConsultationStats();
+        } catch (err) {
+            showToast(err.message, 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Save Changes`;
+        }
+    }
+
+    // ── Init ───────────────────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', async () => {
+        const user = await API.checkSession('doctor');
+        if (!user) return;
+        const nameEl = document.getElementById('sidebar-doc-name');
+        if (nameEl) nameEl.textContent = user.name || 'Doctor';
+        loadConsultations();
+        loadConsultationStats();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment History - Smart Healthcare</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ── History page extras ── */
+        .history-filters {
+            display: flex;
+            align-items: flex-end;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 20px 24px;
+            background: var(--white, #fff);
+            border: 1px solid var(--slate-200);
+            border-radius: var(--radius-lg);
+            margin-bottom: 24px;
+        }
+        .history-filters .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 180px;
+        }
+        .history-filters label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+            color: var(--slate-500);
+        }
+        .history-summary-bar {
+            font-size: 0.88rem;
+            color: var(--slate-500);
+            padding: 10px 4px 18px;
+        }
+        .history-summary-bar span {
+            font-weight: 700;
+            color: var(--slate-700);
+        }
+        .stat-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            background: var(--primary-50, #eff6ff);
+            color: var(--primary-700, #1d4ed8);
+            border: 1px solid var(--primary-200, #bfdbfe);
+        }
+    </style>
+</head>
+<body id="doctor-history-view">
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo">
+                    <div class="brand-icon">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
+                    <span>Smart Healthcare</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-label">Specialist Menu</div>
+                <a href="/pages/doctor/dashboard.html" class="nav-item">
+                    <i class="fa-solid fa-chart-line"></i> Consultations Dashboard
+                </a>
+                <a href="/pages/doctor/consultations.html" class="nav-item">
+                    <i class="fa-solid fa-notes-medical"></i> Completed Consultations
+                </a>
+                <a href="/pages/doctor/history.html" class="nav-item active">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Appointment History
+                </a>
+                <a href="/pages/doctor/schedule.html" class="nav-item">
+                    <i class="fa-solid fa-clock"></i> Schedule & Hours
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-badge">
+                    <div class="user-avatar">D</div>
+                    <div class="user-info">
+                        <div class="user-name">Loading...</div>
+                        <div class="user-role">Doctor</div>
+                    </div>
+                    <button class="btn-logout" onclick="API.logout()" title="Logout">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>Appointment History</h1>
+                    <p>Browse all completed consultations. Filter by date or search by patient name.</p>
+                </div>
+                <div class="header-actions">
+                    <!-- notification bell auto-mounted here -->
+                </div>
+            </header>
+
+            <!-- Main Content -->
+            <main class="content-container">
+
+                <!-- Stats strip -->
+                <div class="stats-grid" style="margin-bottom: 24px;">
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fa-solid fa-square-check"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="hist-stat-total">—</h3>
+                            <p>Total Completed</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fa-solid fa-calendar-day"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="hist-stat-today">—</h3>
+                            <p>Completed Today</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon teal">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="hist-stat-patients">—</h3>
+                            <p>Total Patients Seen</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="fa-solid fa-calendar-plus"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="hist-stat-followups">—</h3>
+                            <p>Follow-ups Scheduled</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter bar -->
+                <div class="history-filters">
+                    <div class="filter-group">
+                        <label for="history-date-filter">
+                            <i class="fa-solid fa-calendar"></i> Filter by Date
+                        </label>
+                        <input type="date" id="history-date-filter" class="form-control"
+                               onchange="loadAppointmentHistory()"
+                               style="max-width:200px;">
+                    </div>
+
+                    <div class="filter-group" style="flex:1; min-width:200px;">
+                        <label for="history-search">
+                            <i class="fa-solid fa-magnifying-glass"></i> Search Patient Name
+                        </label>
+                        <input type="text" id="history-search" class="form-control"
+                               placeholder="e.g. Hari Prasad…"
+                               oninput="debounceHistorySearch()"
+                               style="max-width:320px;">
+                    </div>
+
+                    <div style="display:flex; gap:8px; align-items:flex-end;">
+                        <button class="btn btn-primary" onclick="loadAppointmentHistory()">
+                            <i class="fa-solid fa-magnifying-glass"></i> Search
+                        </button>
+                        <button class="btn btn-outline" onclick="clearHistoryFilters()">
+                            <i class="fa-solid fa-rotate-left"></i> Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results summary text -->
+                <div class="history-summary-bar">
+                    <i class="fa-solid fa-list-check" style="color:var(--primary-400);"></i>
+                    <span id="history-summary">Loading…</span>
+                </div>
+
+                <!-- History Table -->
+                <div class="card-panel">
+                    <div class="card-body" style="padding:0;">
+                        <div class="table-responsive">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date & Time</th>
+                                        <th>Token #</th>
+                                        <th>Patient</th>
+                                        <th>Chief Complaint</th>
+                                        <th>Diagnosis</th>
+                                        <th>Follow-up</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-tbody">
+                                    <tr>
+                                        <td colspan="7" style="text-align:center; padding:32px; color:var(--slate-400);">
+                                            <i class="fa-solid fa-spinner fa-spin"></i> Loading…
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="history-detail-modal" class="modal-backdrop">
+        <div class="modal-dialog" style="max-width:620px;">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fa-solid fa-file-medical" style="color:var(--primary-600);"></i>
+                    Consultation Record —
+                    <span id="history-modal-patient-name" style="color:var(--primary-600);"></span>
+                </h3>
+                <button class="modal-close" onclick="closeModal('history-detail-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="history-detail-body" style="max-height:72vh; overflow-y:auto;">
+                <!-- Filled by openHistoryDetailModal() -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('history-detail-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/doctor.js"></script>
+    <script>
+        // Debounce the live search so we don't hammer the API on every keystroke
+        let _histSearchTimer = null;
+        function debounceHistorySearch() {
+            clearTimeout(_histSearchTimer);
+            _histSearchTimer = setTimeout(loadAppointmentHistory, 350);
+        }
+
+        // Load stats once on page load (all-time totals independent of the filter)
+        async function loadHistoryStats() {
+            try {
+                const all = await API.request('/api/doctor/appointments/history');
+                const today = new Date().toISOString().split('T')[0];
+                const todayCount = all.filter(r => r.appointment_date === today).length;
+                const uniquePatients = new Set(all.map(r => r.patient_id)).size;
+                const followUps = all.filter(r => r.follow_up_date).length;
+
+                document.getElementById('hist-stat-total').textContent    = all.length;
+                document.getElementById('hist-stat-today').textContent     = todayCount;
+                document.getElementById('hist-stat-patients').textContent  = uniquePatients;
+                document.getElementById('hist-stat-followups').textContent = followUps;
+            } catch (_) { /* stats are non-critical */ }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadHistoryStats();
+        });
+    </script>
+</body>
+</html>

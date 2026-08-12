@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Healthcare - AI Clinical Care & Smart Queue System</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Top Navigation Header -->
+    <header class="landing-nav">
+        <div class="nav-container">
+            <div class="brand-logo">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <span>Smart Healthcare</span>
+            </div>
+
+            <ul class="nav-menu-links">
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#departments">Departments</a></li>
+                <li><a href="#doctors">Specialist Doctors</a></li>
+            </ul>
+
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <a href="/pages/auth/login.html?mode=login" class="btn btn-outline btn-sm">
+                    <i class="fa-solid fa-right-to-bracket"></i> Sign In
+                </a>
+                <a href="/pages/auth/login.html?mode=register" class="btn btn-primary btn-sm">
+                    Register Free
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="hero" class="hero-section">
+        <div class="hero-container">
+            <div>
+                <div class="hero-badge">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="color: var(--teal-500);"></i>
+                    Next-Generation AI Healthcare Platform
+                </div>
+
+                <h1 class="hero-title">
+                    Smart Clinical Care & <span>AI Symptom Triage</span>
+                </h1>
+
+                <p class="hero-subtitle">
+                    Skip long hospital waiting rooms. Assess your symptoms with AI, connect with top medical specialists, pick optimal appointment slots, and track your queue in real time.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="/pages/auth/login.html?mode=login" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal
+                    </a>
+                    <a href="/pages/auth/login.html?mode=register" class="btn btn-secondary btn-lg">
+                        <i class="fa-solid fa-user-plus"></i> Create Account
+                    </a>
+                    <a href="#doctors" class="btn btn-outline btn-lg">
+                        <i class="fa-solid fa-user-doctor"></i> Specialist Doctors
+                    </a>
+                </div>
+
+                <div class="hero-stats-banner">
+                    <div class="hero-stat-item">
+                        <h4>10+</h4>
+                        <p>Specialty Departments</p>
+                    </div>
+                    <div class="hero-stat-item">
+                        <h4>100%</h4>
+                        <p>Digital Queue Tracking</p>
+                    </div>
+                    <div class="hero-stat-item">
+                        <h4>24/7</h4>
+                        <p>AI Symptom Assessment</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Hero Card: Portal Sign In & Register CTA -->
+            <div>
+                <div class="card-panel" style="box-shadow: 0 20px 40px rgba(15, 23, 42, 0.12); padding: 36px 28px; text-align: center; background: var(--white); border-radius: var(--radius-xl);">
+                    <div class="brand-icon" style="width: 56px; height: 56px; font-size: 26px; margin: 0 auto 16px;">
+                        <i class="fa-solid fa-hospital-user"></i>
+                    </div>
+
+                    <h3 style="font-size: 1.4rem; font-weight: 800; color: var(--slate-900);">Smart Healthcare Portal</h3>
+                    <p style="font-size: 0.9rem; color: var(--slate-600); margin-top: 6px; margin-bottom: 24px;">
+                        Sign in or create your patient or doctor account to access live queue tokens, symptom checking, and appointment booking.
+                    </p>
+
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <a href="/pages/auth/login.html?mode=login" class="btn btn-primary btn-lg" style="width: 100%;">
+                            <i class="fa-solid fa-right-to-bracket"></i> Sign In to Account
+                        </a>
+                        <a href="/pages/auth/login.html?mode=register" class="btn btn-secondary btn-lg" style="width: 100%;">
+                            <i class="fa-solid fa-user-plus"></i> Register New Account
+                        </a>
+                    </div>
+
+                    <div class="demo-accounts-bar" style="margin-top: 24px;">
+                        <div class="demo-title">Quick Demo Login Shortcuts</div>
+                        <p style="font-size: 0.8rem; color: var(--slate-500); margin-bottom: 10px;">Clicking below opens login page with pre-filled credentials:</p>
+                        <div class="demo-chips">
+                            <a href="/pages/auth/login.html?mode=login" class="demo-chip">
+                                <i class="fa-solid fa-user"></i> Patient
+                            </a>
+                            <a href="/pages/auth/login.html?mode=login" class="demo-chip">
+                                <i class="fa-solid fa-user-doctor"></i> Doctor
+                            </a>
+                            <a href="/pages/auth/login.html?mode=login" class="demo-chip">
+                                <i class="fa-solid fa-shield-halved"></i> Admin
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features" class="features-section">
+        <div class="section-header">
+            <div class="section-tag">Key Innovations</div>
+            <h2 class="section-title">Designed for Modern Clinical Care</h2>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <h3>AI Symptom Assessment</h3>
+                <p>Describe your condition in natural language. Our AI engine provides preliminary triage risk levels, flags emergency symptoms, and recommends the ideal medical department.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon" style="background: var(--teal-50); color: var(--teal-600);">
+                    <i class="fa-solid fa-hospital-user"></i>
+                </div>
+                <h3>Live Clinic Queue Tracker</h3>
+                <p>Track your token position and estimated wait time live on your phone. Arrive right when your doctor is ready without sitting in crowded waiting rooms.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon" style="background: var(--warning-bg); color: var(--warning-text);">
+                    <i class="fa-solid fa-calendar-check"></i>
+                </div>
+                <h3>Smart Slot Recommender</h3>
+                <p>Choose appointment dates and times dynamically. AI algorithms suggest optimal open slots for minimal waiting times.</p>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon" style="background: var(--success-bg); color: var(--success-text);">
+                    <i class="fa-solid fa-file-medical"></i>
+                </div>
+                <h3>Digital Health Records</h3>
+                <p>Access your past diagnosis, prescriptions, and physician advice anytime from your secure patient portal.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEPARTMENTS SECTION -->
+    <section id="departments" style="padding: 80px 24px; background: var(--slate-100); border-top: 1px solid var(--slate-200);">
+        <div style="max-width: 1280px; margin: 0 auto;">
+            <div class="section-header">
+                <div class="section-tag">Clinical Units</div>
+                <h2 class="section-title">Specialist Departments</h2>
+            </div>
+
+            <div id="landing-depts-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+                <!-- Loaded dynamically -->
+            </div>
+        </div>
+    </section>
+
+    <!-- DOCTORS SECTION -->
+    <section id="doctors" class="doctors-section">
+        <div style="max-width: 1280px; margin: 0 auto;">
+            <div class="section-header">
+                <div class="section-tag">Medical Experts</div>
+                <h2 class="section-title">Our Certified Specialist Doctors</h2>
+            </div>
+
+            <div id="landing-doctors-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+                <!-- Loaded dynamically with full doctor detail buttons -->
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="landing-footer">
+        <div class="footer-container">
+            <div class="brand-logo">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <span style="color: var(--white);">Smart Healthcare</span>
+            </div>
+
+            <p style="font-size: 0.875rem;">&copy; 2026 Smart Healthcare System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/assets/js/api.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLandingDepartments();
+            loadLandingDoctors();
+        });
+
+        async function loadLandingDepartments() {
+            const container = document.getElementById('landing-depts-grid');
+            if (!container) return;
+
+            try {
+                const depts = await API.request('/api/ai/departments');
+                container.innerHTML = depts.map(d => `
+                    <div style="background: var(--white); border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 20px; text-align: center; transition: var(--transition);">
+                        <i class="fa-solid ${d.icon || 'fa-stethoscope'}" style="font-size: 28px; color: var(--primary-600); margin-bottom: 10px;"></i>
+                        <h4 style="font-weight: 700; font-size: 1rem; color: var(--slate-900);">${d.name}</h4>
+                        <p style="font-size: 0.8rem; color: var(--slate-500); margin-top: 4px;">${d.description || 'Specialist healthcare unit'}</p>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        async function loadLandingDoctors() {
+            const container = document.getElementById('landing-doctors-grid');
+            if (!container) return;
+
+            try {
+                const doctors = await API.request('/api/doctor/list');
+                container.innerHTML = doctors.map(d => `
+                    <div class="doctor-card-showcase">
+                        <div style="display: flex; gap: 16px; align-items: flex-start; margin-bottom: 16px;">
+                            <div class="doc-avatar-large">
+                                ${d.name.replace('Dr. ', '').charAt(0)}
+                            </div>
+                            <div>
+                                <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--slate-900);">${formatDocName(d.name)}</h3>
+                                <div style="font-size: 0.85rem; color: var(--teal-600); font-weight: 700; margin-top: 2px;">
+                                    ${d.specialization}
+                                </div>
+                                <div style="font-size: 0.8rem; color: var(--slate-500); margin-top: 4px;">
+                                    <i class="fa-solid fa-hospital"></i> ${d.hospital_name || 'Bir Hospital'}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--slate-200); padding-top: 14px; margin-top: 12px;">
+                            <div>
+                                <span style="font-size: 0.75rem; color: var(--slate-400); font-weight: 700; text-transform: uppercase;">Consultation Fee</span>
+                                <div style="font-weight: 800; color: var(--primary-600); font-size: 1rem;">${formatCurrency(d.fee)}</div>
+                            </div>
+
+                            <div style="display: flex; gap: 8px;">
+                                <button class="btn btn-outline btn-sm" onclick="openDoctorDetailModal(${d.id})">
+                                    <i class="fa-solid fa-circle-info"></i> Details
+                                </button>
+                                <a href="/pages/auth/login.html?mode=login" class="btn btn-primary btn-sm">
+                                    Book <i class="fa-solid fa-calendar-check"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                container.innerHTML = `<p style="color: var(--danger-text);">Failed to load doctor catalog</p>`;
+            }
+        }
+    </script>
+</body>
+</html>

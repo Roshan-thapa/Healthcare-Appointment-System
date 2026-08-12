@@ -1,0 +1,28 @@
+version: "3.9"
+
+services:
+  healthcare-app:
+    build:
+      context: ../..          # project root
+      dockerfile: deployment/docker/Dockerfile
+    container_name: ai-healthcare
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=${SECRET_KEY}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - DATABASE_PATH=/app/data/healthcare.db
+    volumes:
+      - healthcare-data:/app/data
+      - healthcare-uploads:/app/backend/uploads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  healthcare-data:
+  healthcare-uploads:

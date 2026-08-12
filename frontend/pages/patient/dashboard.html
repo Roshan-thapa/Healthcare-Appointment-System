@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - Smart Healthcare</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body id="patient-dashboard-view">
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo">
+                    <div class="brand-icon">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+                    <span>Smart Healthcare</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-label">Patient Menu</div>
+                <a href="/pages/patient/dashboard.html" class="nav-item active">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </a>
+                <a href="/pages/patient/symptom_checker.html" class="nav-item">
+                    <i class="fa-solid fa-stethoscope"></i> AI Symptom Checker
+                </a>
+                <a href="/pages/patient/book_appointment.html" class="nav-item">
+                    <i class="fa-solid fa-calendar-plus"></i> Book Appointment
+                </a>
+                <a href="/pages/patient/appointments.html" class="nav-item">
+                    <i class="fa-solid fa-calendar-check"></i> My Appointments
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-badge">
+                    <div class="user-avatar">P</div>
+                    <div class="user-info">
+                        <div class="user-name">Loading...</div>
+                        <div class="user-role">Patient</div>
+                    </div>
+                    <button class="btn-logout" onclick="API.logout()" title="Logout">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>Patient Portal Overview</h1>
+                    <p>Track clinic appointments, queue tokens & health updates</p>
+                </div>
+                <div class="header-actions">
+                    <!-- YouTube-style notification bell & red badge auto-mounted here -->
+                </div>
+            </header>
+
+            <!-- Main Content Container -->
+            <main class="content-container">
+                
+                <!-- AI Symptom Assessment Dashboard Banner -->
+                <div class="ai-summary-box" style="padding: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+                    <div style="display: flex; gap: 16px; align-items: center;">
+                        <div class="ai-icon-pulse" style="width: 52px; height: 52px; font-size: 24px;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--slate-900);">AI Symptom Assessment & Clinical Triage</h3>
+                            <p style="font-size: 0.9rem; color: var(--slate-600); margin-top: 2px;">Feeling unwell? Describe your symptoms for instant preliminary triage & specialist recommendations.</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="location.href='/pages/patient/symptom_checker.html'">
+                        <i class="fa-solid fa-stethoscope"></i> Launch AI Symptom Checker
+                    </button>
+                </div>
+
+                <!-- Live Queue Ticker Banner -->
+                <div id="queue-ticker-card" class="card-panel" style="padding: 20px; border-left: 4px solid var(--primary-500);">
+                    <!-- Dynamic Live Queue info loaded here -->
+                </div>
+
+                <!-- Stats Metric Cards Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fa-solid fa-calendar-days"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="stat-total-appts">0</h3>
+                            <p>Total Consultations</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon teal">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="stat-upcoming-appts">0</h3>
+                            <p>Upcoming Appointments</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="stat-completed-appts">0</h3>
+                            <p>Completed Visits</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="fa-solid fa-hospital-user"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="stat-queue-pos">-</h3>
+                            <p>Current Queue Token</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Appointments Full Panel -->
+                <div class="card-panel">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fa-solid fa-calendar-check" style="color: var(--primary-600);"></i>
+                            Recent Appointments
+                        </h3>
+                        <a href="/pages/patient/appointments.html" class="btn btn-outline btn-sm">View All</a>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        <div class="table-responsive">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Doctor</th>
+                                        <th>Date</th>
+                                        <th>Time Slot</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-appts-tbody">
+                                    <!-- Loaded dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/patient.js"></script>
+</body>
+</html>

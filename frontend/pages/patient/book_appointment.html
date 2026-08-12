@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - Smart Healthcare</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .doctor-select-card {
+            background: var(--white);
+            border: 2px solid var(--slate-200);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .doctor-select-card:hover {
+            border-color: var(--primary-500);
+        }
+        .doctor-select-card.active {
+            border-color: var(--primary-600);
+            background: var(--primary-50);
+            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.15);
+        }
+    </style>
+</head>
+<body id="book-appointment-view">
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo">
+                    <div class="brand-icon">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+                    <span>Smart Healthcare</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-label">Patient Menu</div>
+                <a href="/pages/patient/dashboard.html" class="nav-item">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </a>
+                <a href="/pages/patient/symptom_checker.html" class="nav-item">
+                    <i class="fa-solid fa-stethoscope"></i> AI Symptom Checker
+                </a>
+                <a href="/pages/patient/book_appointment.html" class="nav-item active">
+                    <i class="fa-solid fa-calendar-plus"></i> Book Appointment
+                </a>
+                <a href="/pages/patient/appointments.html" class="nav-item">
+                    <i class="fa-solid fa-calendar-check"></i> My Appointments
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-badge">
+                    <div class="user-avatar">P</div>
+                    <div class="user-info">
+                        <div class="user-name">Loading...</div>
+                        <div class="user-role">Patient</div>
+                    </div>
+                    <button class="btn-logout" onclick="API.logout()" title="Logout">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-wrapper">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>Book Specialist Appointment</h1>
+                    <p>Select department, doctor, date & available timeslot</p>
+                </div>
+            </header>
+
+            <main class="content-container">
+
+                <div class="card-panel">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                        <div>
+                            <h3 class="card-title">
+                                <i class="fa-solid fa-user-doctor" style="color: var(--primary-600);"></i>
+                                Medical Specialist Catalog
+                            </h3>
+                            <p style="font-size: 0.85rem; color: var(--slate-500); margin-top: 2px;">
+                                Click on any doctor or press <strong>"Book Now"</strong> to pop up instant appointment scheduling
+                            </p>
+                        </div>
+                        <div style="width: 240px;">
+                            <select id="filter-dept" class="form-control" style="padding: 8px 12px; font-size: 0.875rem;">
+                                <option value="">All Departments</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="card-body">
+                        <div id="doctor-selection-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px;">
+                            <!-- Doctor cards loaded dynamically. Clicking opens Booking Pop-Up Modal -->
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/patient.js"></script>
+</body>
+</html>

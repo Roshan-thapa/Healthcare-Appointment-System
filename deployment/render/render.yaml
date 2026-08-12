@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: ai-smart-healthcare
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: python run.py
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false          # set manually in Render dashboard
+      - key: DATABASE_PATH
+        value: /opt/render/project/src/backend/app/database/healthcare.db
+    disk:
+      name: healthcare-db
+      mountPath: /opt/render/project/src/backend/app/database
+      sizeGB: 1

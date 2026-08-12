@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - Smart Healthcare</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body id="doctor-dashboard-view">
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo">
+                    <div class="brand-icon">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
+                    <span>Smart Healthcare</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-label">Specialist Menu</div>
+                <a href="/pages/doctor/dashboard.html" class="nav-item active">
+                    <i class="fa-solid fa-chart-line"></i> Consultations Dashboard
+                </a>
+                <a href="/pages/doctor/consultations.html" class="nav-item">
+                    <i class="fa-solid fa-notes-medical"></i> Completed Consultations
+                </a>
+                <a href="/pages/doctor/history.html" class="nav-item">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Appointment History
+                </a>
+                <a href="/pages/doctor/schedule.html" class="nav-item">
+                    <i class="fa-solid fa-clock"></i> Schedule & Hours
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-badge">
+                    <div class="user-avatar">D</div>
+                    <div class="user-info">
+                        <div class="user-name">Loading...</div>
+                        <div class="user-role">Doctor</div>
+                    </div>
+                    <button class="btn-logout" onclick="API.logout()" title="Logout">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-wrapper">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>Doctor Workspace & Queue Control</h1>
+                    <p>Review patient consultation requests, issue digital prescriptions, and manage live queue tokens</p>
+                </div>
+                <div class="header-actions">
+                    <!-- YouTube-style notification bell & red badge auto-mounted here -->
+                </div>
+            </header>
+
+            <!-- Main Content Container -->
+            <main class="content-container">
+
+                <!-- Clinical Morning Schedule AI Banner -->
+                <div id="ai-doctor-summary-box" class="ai-summary-box" style="padding: 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+                    <div style="display: flex; gap: 16px; align-items: center;">
+                        <div class="ai-icon-pulse" style="width: 52px; height: 52px; font-size: 24px;">
+                            <i class="fa-solid fa-stethoscope"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--slate-900);">Clinical Workspace & Morning Schedule</h3>
+                            <p style="font-size: 0.9rem; color: var(--slate-600); margin-top: 2px;">Review patient booking requests, inspect AI triage notes, and issue digital prescriptions.</p>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <a href="/pages/doctor/schedule.html" class="btn btn-outline">
+                            <i class="fa-solid fa-clock"></i> Config Schedule
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Stats Metric Cards Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon primary">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="doc-stat-today">0</h3>
+                            <p>Today's Appointments</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon warning">
+                            <i class="fa-solid fa-user-clock"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="doc-stat-pending">0</h3>
+                            <p>Pending Approval Requests</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon success">
+                            <i class="fa-solid fa-square-check"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="doc-stat-completed">0</h3>
+                            <p>Completed Visits</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon teal">
+                            <i class="fa-solid fa-people-group"></i>
+                        </div>
+                        <div class="stat-details">
+                            <h3 id="doc-stat-queue">0</h3>
+                            <p>Active Queue Tokens</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 1: Pending Patient Booking Requests -->
+                <div class="card-panel">
+                    <div class="card-header">
+                        <h3 class="card-title">
+                            <i class="fa-solid fa-envelope-open-text" style="color: var(--warning-text);"></i>
+                            Pending Patient Booking Requests
+                        </h3>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        <div class="table-responsive">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Requested Date & Slot</th>
+                                        <th>Reported Symptoms</th>
+                                        <th>AI Summary</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pending-requests-tbody">
+                                    <!-- Dynamic content -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section 2: Active Consultation Queue (excludes Completed) -->
+                <div class="card-panel">
+                    <div class="card-header" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                        <h3 class="card-title">
+                            <i class="fa-solid fa-calendar-day" style="color: var(--primary-600);"></i>
+                            Today's Active Queue
+                            <span id="queue-date-label" style="font-size:0.8rem; font-weight:500; color:var(--slate-500); margin-left:8px;"></span>
+                        </h3>
+                        <div style="display:flex; gap:8px;">
+                            <a href="/pages/doctor/consultations.html" class="btn btn-success btn-sm">
+                                <i class="fa-solid fa-notes-medical"></i> Completed Consultations
+                            </a>
+                            <a href="/pages/doctor/history.html" class="btn btn-outline btn-sm">
+                                <i class="fa-solid fa-clock-rotate-left"></i> Full History
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        <div class="table-responsive">
+                            <table class="custom-table">
+                                <thead>
+                                    <tr>
+                                        <th>Token #</th>
+                                        <th>Patient Name</th>
+                                        <th>Time Slot</th>
+                                        <th>Status</th>
+                                        <th>Chief Complaint</th>
+                                        <th>Consultation Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="today-appts-tbody">
+                                    <!-- Dynamic content — Completed appointments are excluded here.
+                                         View them on the Appointment History page. -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL 1: AI Patient Summary -->
+    <div id="patient-summary-modal" class="modal-backdrop">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 class="modal-title"><i class="fa-solid fa-brain" style="color: var(--teal-600);"></i> AI Patient History Overview</h3>
+                <button class="modal-close" onclick="closeModal('patient-summary-modal')">&times;</button>
+            </div>
+            <div class="modal-body" id="patient-summary-modal-body">
+                <!-- Content loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal('patient-summary-modal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Complete Consultation Record -->
+    <div id="complete-consult-modal" class="modal-backdrop">
+        <div class="modal-dialog" style="max-width: 560px;">
+            <div class="modal-header">
+                <h3 class="modal-title">
+                    <i class="fa-solid fa-stethoscope" style="color:var(--primary-600);"></i>
+                    Record Consultation —
+                    <span id="complete-patient-name" style="color: var(--primary-600);">Patient</span>
+                </h3>
+                <button class="modal-close" onclick="closeModal('complete-consult-modal')">&times;</button>
+            </div>
+            <form onsubmit="handleCompleteConsultationSubmit(event)">
+                <div class="modal-body">
+                    <input type="hidden" id="complete-appt-id">
+
+                    <div class="form-group">
+                        <label class="form-label" for="complete-diagnosis">
+                            Clinical Diagnosis / Findings <span style="color:var(--danger-text);">*</span>
+                        </label>
+                        <input type="text" id="complete-diagnosis" class="form-control"
+                               placeholder="e.g. Acute Pharyngitis, Hypertension Stage 1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="complete-prescription">
+                            Prescription & Dosage Instructions
+                        </label>
+                        <textarea id="complete-prescription" class="form-control"
+                                  placeholder="e.g. Amoxicillin 500mg — 1 tab TDS × 5 days&#10;Paracetamol 500mg — twice daily as needed"
+                                  rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="complete-follow-up">
+                            Follow-up Date <span style="font-size:0.78rem; color:var(--slate-400); font-weight:400;">(optional)</span>
+                        </label>
+                        <input type="date" id="complete-follow-up" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="complete-notes">
+                            Doctor's Advice & Clinical Notes
+                        </label>
+                        <textarea id="complete-notes" class="form-control"
+                                  placeholder="e.g. Rest for 3 days, avoid spicy food. Return immediately if fever exceeds 39°C."
+                                  rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('complete-consult-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="fa-solid fa-check"></i> Complete & Save Consultation
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/doctor.js"></script>
+</body>
+</html>

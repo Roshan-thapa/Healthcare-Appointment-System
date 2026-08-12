@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Schedule - Smart Healthcare</title>
+    <link rel="stylesheet" href="/assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body id="doctor-schedule-view">
+
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo">
+                    <div class="brand-icon">
+                        <i class="fa-solid fa-user-doctor"></i>
+                    </div>
+                    <span>Smart Healthcare</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-label">Specialist Menu</div>
+                <a href="/pages/doctor/dashboard.html" class="nav-item">
+                    <i class="fa-solid fa-chart-line"></i> Consultations Dashboard
+                </a>
+                <a href="/pages/doctor/consultations.html" class="nav-item">
+                    <i class="fa-solid fa-notes-medical"></i> Completed Consultations
+                </a>
+                <a href="/pages/doctor/history.html" class="nav-item">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Appointment History
+                </a>
+                <a href="/pages/doctor/schedule.html" class="nav-item active">
+                    <i class="fa-solid fa-clock"></i> Schedule & Hours
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile-badge">
+                    <div class="user-avatar">D</div>
+                    <div class="user-info">
+                        <div class="user-name">Loading...</div>
+                        <div class="user-role">Doctor</div>
+                    </div>
+                    <button class="btn-logout" onclick="API.logout()" title="Logout">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <div class="main-wrapper">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1>Weekly Schedule & Slot Settings</h1>
+                    <p>Configure your clinic availability hours for appointment booking</p>
+                </div>
+            </header>
+
+            <main class="content-container">
+
+                <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 24px;">
+                    
+                    <!-- Left: Add Working Hours Window -->
+                    <div class="card-panel">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fa-solid fa-plus" style="color: var(--primary-600);"></i>
+                                Add Working Window
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <form id="schedule-form">
+                                <div class="form-group">
+                                    <label class="form-label" for="sch-day">Day of Week</label>
+                                    <select id="sch-day" class="form-control" required>
+                                        <option value="Monday">Monday</option>
+                                        <option value="Tuesday">Tuesday</option>
+                                        <option value="Wednesday">Wednesday</option>
+                                        <option value="Thursday">Thursday</option>
+                                        <option value="Friday">Friday</option>
+                                        <option value="Saturday">Saturday</option>
+                                        <option value="Sunday">Sunday</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="sch-start">Start Time</label>
+                                    <input type="time" id="sch-start" class="form-control" value="09:00" required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label class="form-label" for="sch-end">End Time</label>
+                                    <input type="time" id="sch-end" class="form-control" value="17:00" required>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                                    Save Working Hours Window
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Right: Active Schedules Table -->
+                    <div class="card-panel">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fa-solid fa-calendar-week" style="color: var(--teal-600);"></i>
+                                Configured Clinic Schedule
+                            </h3>
+                        </div>
+                        <div class="card-body" style="padding: 0;">
+                            <div class="table-responsive">
+                                <table class="custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Day</th>
+                                            <th>Time Range</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="schedule-list-tbody">
+                                        <!-- Loaded dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="/assets/js/api.js"></script>
+    <script src="/assets/js/doctor.js"></script>
+</body>
+</html>

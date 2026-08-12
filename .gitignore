@@ -1,0 +1,53 @@
+# ── Python ────────────────────────────────────────────────────
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+dist/
+build/
+.Python
+
+# ── Environment & Secrets ─────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Database ──────────────────────────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+
+# ── Logs ──────────────────────────────────────────────────────
+*.log
+backend/logs/
+logs/
+
+# ── Uploads & Generated Files ─────────────────────────────────
+uploads/
+backend/uploads/
+backend/app/static/uploads/
+backend/app/static/reports/
+backend/app/static/temp/
+
+# ── Screenshots ───────────────────────────────────────────────
+screenshots/
+
+# ── OS Files ──────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+Thumbs.db
+desktop.ini
+
+# ── IDE & Editor ──────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── Flask ─────────────────────────────────────────────────────
+instance/
+flask_session/
